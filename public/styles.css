@@ -34,6 +34,9 @@ h1 em { font-style:normal; color:transparent; -webkit-text-stroke:1px #d4d0cb; }
 .upload-icon { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#29282e; color:var(--accent); font-size:24px; margin-bottom:12px; }
 .dropzone strong { font-size:15px; }
 .dropzone span { color:var(--muted); font-size:12px; margin-top:6px; }
+.folder-button { display:block; margin-top:10px; padding:11px; border:1px solid var(--line); border-radius:11px; background:#121216; color:#c9c6cc; font-size:12px; font-weight:600; text-align:center; cursor:pointer; }
+.folder-button:hover { border-color:var(--accent); color:#fff; }
+.folder-button input { display:none; }
 .media-list { display:grid; gap:8px; margin-top:12px; }
 .media-item { display:flex; align-items:center; gap:12px; background:#222127; padding:8px; border-radius:11px; }
 .thumb { width:48px; height:48px; border-radius:8px; background:#333 center/cover; overflow:hidden; flex:none; }

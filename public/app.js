@@ -1,4 +1,5 @@
 const input = document.querySelector('#files');
+const folderInput = document.querySelector('#folder');
 const dropzone = document.querySelector('#dropzone');
 const list = document.querySelector('#mediaList');
 const preview = document.querySelector('#preview');
@@ -85,13 +86,31 @@ function refresh() {
 }
 
 function addFiles(selected) {
-  files = [...files, ...selected].filter(file => file.type.startsWith('image/') || file.type.startsWith('video/')).slice(0, 12);
+  const media = [...files, ...selected].filter(file => file.type.startsWith('image/') || file.type.startsWith('video/'));
+  files = media.slice(0, 12);
+  status.textContent = media.length > 12 ? `素材は最大12個までです。先頭の12個を追加しました（${media.length - 12}個は除外）。` : '';
   refresh();
 }
+function byPath(a, b) {
+  return (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'ja', { numeric: true });
+}
+async function readEntry(entry) {
+  if (entry.isFile) return [await new Promise((resolve, reject) => entry.file(resolve, reject))];
+  const reader = entry.createReader();
+  const entries = [];
+  for (let batch; (batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject))).length;) entries.push(...batch);
+  const nested = await Promise.all(entries.map(readEntry));
+  return nested.flat().sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
+}
 input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+folderInput.addEventListener('change', () => { addFiles([...folderInput.files].sort(byPath)); folderInput.value = ''; });
 for (const name of ['dragenter','dragover']) dropzone.addEventListener(name, event => { event.preventDefault(); dropzone.classList.add('dragging'); });
 for (const name of ['dragleave','drop']) dropzone.addEventListener(name, event => { event.preventDefault(); dropzone.classList.remove('dragging'); });
-dropzone.addEventListener('drop', event => addFiles(event.dataTransfer.files));
+dropzone.addEventListener('drop', async event => {
+  const entries = [...event.dataTransfer.items].map(item => item.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.some(entry => entry.isDirectory)) return addFiles(event.dataTransfer.files);
+  addFiles((await Promise.all(entries.map(readEntry))).flat());
+});
 duration.addEventListener('input', () => { durationValue.textContent = `${duration.value}秒`; });
 background.addEventListener('input', () => {
   preview.style.background = background.value;
